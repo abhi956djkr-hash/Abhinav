@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Abhinav's Earth journal</title>
+<meta name="claude:search" content="A simple personal nature website with an animated landscape that changes with the owner's mood. It has a journal of short notes the owner can edit, and facts about Mother Earth.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style id="css">
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap');
+/* one column: scene, today's note, journal, facts */
+:root{--bg:#f6f9f7;--fg:#14241d;--mute:#56685f;--line:#d5dfd9;--accent:#1f7a55;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1815;--fg:#e6efea;--mute:#98aaa1;--line:#27362f;--accent:#62c79a;--on:#08130e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1815;--fg:#e6efea;--mute:#98aaa1;--line:#27362f;--accent:#62c79a;--on:#08130e;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:17px/1.6 'Source Sans 3',system-ui,sans-serif}
+#app{max-width:640px;margin:auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:Outfit,system-ui,sans-serif;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:2rem}h2{font-size:1.3rem;margin-bottom:12px}
+section{margin-top:40px}
+#scene{width:100%;height:auto;aspect-ratio:4/3;display:block;border-radius:12px;margin-bottom:20px}
+.mute{color:var(--mute);font-size:.9rem;margin:4px 0}
+p{white-space:pre-wrap;overflow-wrap:anywhere}
+ul{list-style:none;padding:0;margin:0}li{border-top:1px solid var(--line);padding:12px 0}li p{margin:2px 0}
+button,input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;box-sizing:border-box}
+button{cursor:pointer}button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+input,select,textarea{width:100%;margin:4px 0 12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#fact{font:400 1.3rem/1.45 Outfit,system-ui,sans-serif;min-height:4.4em}
+.drift{animation:drift 30s linear infinite}@keyframes drift{from{transform:translateX(-140px)}to{transform:translateX(440px)}}
+.pulse{animation:pulse 5s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.7}}
+.fall{animation:fall 1.3s linear infinite}@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(260px)}}
+.wave{animation:wave 6s ease-in-out infinite alternate}@keyframes wave{to{transform:translateX(-30px)}}
+@media (prefers-reduced-motion:reduce){svg *{animation:none!important}}
+</style>
+<div id="app">
+<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Landscape of mountains, forest and lake"></svg>
+<h1 id="head"></h1>
+<div class="mute" id="moodline"></div>
+<p id="intro"></p>
+<section><h2>Journal</h2><ul id="notes"></ul></section>
+<section id="editor" hidden><h2>Update your site</h2>
+<label for="m">Today's mood</label><select id="m"><option value="calm">Calm</option><option value="happy">Happy</option><option value="rainy">Thoughtful (rain)</option><option value="night">Quiet night</option></select>
+<label for="h">Heading</label><input id="h" maxlength="80">
+<label for="i">About line</label><textarea id="i" rows="2" maxlength="400"></textarea>
+<label for="n">New journal note (optional)</label><textarea id="n" rows="3" maxlength="1500"></textarea>
+<button class="main" id="save">Save changes</button>
+<div class="mute" id="msg" aria-live="polite"></div>
+</section>
+<section><h2>Mother Earth</h2><p id="fact" aria-live="polite"></p><button id="next">Next fact</button></section>
+</div>
+<script type="application/json" id="data">{"mood":"calm","head":"Abhinav's Earth journal","intro":"A small corner for nature, and for whatever mood I am in.","notes":[]}</script>
+<script id="js">
+(()=>{
+const $=id=>document.getElementById(id);
+const pristine=$('app').innerHTML, css=$('css').textContent, js=$('js').textContent;
+let S=JSON.parse($('data').textContent);
+const moods={calm:['Calm','#bfe3ee','#fff3c4','#7fa8b5','#3f7a68','#1f5443','#6fb3c4'],
+happy:['Happy','#ffd9a8','#ffb23f','#c98a84','#6f9a4a','#3c6b2f','#5fc0c9'],
+rainy:['Thoughtful','#9aaab4','#c6d0d6','#64757f','#43625a','#28443d','#66838e'],
+night:['Quiet night','#141f3d','#e8ecf5','#2b3a5c','#1b3440','#0f222b','#233c5e']};
+function scene(k){
+const [,sky,sun,far,hill,tree,water]=moods[k]||moods.calm;
+let s=`<rect width="400" height="300" fill="${sky}"/><circle class="pulse" cx="300" cy="62" r="28" fill="${sun}"/>`;
+if(k==='night')for(let i=0;i<45;i++)s+=`<circle class="pulse" style="animation-delay:-${i%7}s" cx="${(i*83)%397}" cy="${(i*47)%130}" r="1.3" fill="#fff"/>`;
+[[45,0,1],[92,-13,.7],[28,-22,.55]].forEach(([y,d,z])=>s+=`<g class="drift" style="animation-delay:${d}s;animation-duration:${30/z}s" fill="#fff" opacity="${k==='night'?.15:.8}"><ellipse cx="50" cy="${y}" rx="${40*z}" ry="${12*z}"/><ellipse cx="62" cy="${y-8*z}" rx="${22*z}" ry="${14*z}"/></g>`);
+s+=`<path fill="${far}" d="M0 205 75 100 125 160 205 75 300 180 345 135 400 190V230H0Z"/><path fill="#fff" opacity=".7" d="M205 75 180 102 196 98 207 110 217 97 232 104Z"/><path fill="${hill}" d="M0 185Q90 150 190 200T400 185V240H0Z"/>`;
+for(let i=0;i<26;i++){const x=(i<13?i*13:240+(i-13)*13)+3,y=198+(i*7)%19,h=26+(i*11)%22;s+=`<path fill="${tree}" d="M${x} ${y-h}l9 ${h}h-18Z"/>`;}
+s+=`<rect y="220" width="400" height="80" fill="${water}"/>`;
+for(let i=0;i<14;i++)s+=`<rect class="wave" style="animation-delay:-${i%5}s" x="${(i*97)%390}" y="${230+(i*19)%64}" width="${18+(i%3)*12}" height="2" rx="1" fill="${sun}" opacity=".55"/>`;
+if(k==='rainy')for(let i=0;i<55;i++)s+=`<line class="fall" style="animation-delay:-${(i%13)/10}s" x1="${(i*73)%400}" y1="${(i*31)%280}" x2="${(i*73)%400-3}" y2="${(i*31)%280+11}" stroke="#e4eef3" opacity=".7"/>`;
+$('scene').innerHTML=s;
+}
+const facts=['About 71% of Earth\'s surface is covered by water, yet only around 3% of that water is fresh.','Forests cover close to a third of the planet\'s land.','Earth is about 4.5 billion years old.','Sunlight takes a little over 8 minutes to reach us.','The Sundarbans, shared by India and Bangladesh, is the largest mangrove forest in the world.','The Pacific Ocean is larger than all of Earth\'s land put together.','Much of the oxygen we breathe is made by tiny ocean plankton.','Many trees trade nutrients with fungi through their roots.'];
+let f=Math.floor(Math.random()*facts.length);
+const showFact=()=>$('fact').textContent=facts[f%facts.length];
+$('next').onclick=()=>{f++;showFact();};
+let owner=false,art=null;
+function el(t,text,cls){const e=document.createElement(t);e.textContent=text;if(cls)e.className=cls;return e;}
+function render(){
+scene(S.mood);
+$('head').textContent=S.head;$('intro').textContent=S.intro;
+$('moodline').textContent='Current mood: '+(moods[S.mood]||moods.calm)[0];
+const ul=$('notes');ul.textContent='';
+if(!S.notes.length)ul.append(el('li','No notes yet. The first one is on its way.','mute'));
+S.notes.forEach((n,i)=>{const li=el('li','');li.append(el('div',n.d+' · '+(moods[n.mood]||moods.calm)[0],'mute'),el('p',n.t));
+if(owner){const b=el('button','Delete');b.onclick=()=>{if(b.textContent==='Delete'){b.textContent='Tap again to delete';return;}save({...S,notes:S.notes.filter((_,j)=>j!==i)});};li.append(b);}
+ul.append(li);});
+}
+function doc(state){
+const json=JSON.stringify(state).replace(/</g,'\\u003c'),end='</'+'script>';
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>'
++'<title>'+esc(document.title)+'</title>'
++['search','viewport-fit-sides'].map(n=>{const m=document.querySelector('meta[name="claude:'+n+'"]');return m?m.outerHTML:'';}).join('')
++'<style id="css">'+css+'</style><div id="app">'+pristine+'</div><script type="application/json" id="data">'+json+end+'<script id="js">'+js+end+'</body></html>';
+}
+async function save(next){
+$('msg').textContent='Saving…';
+try{await art.publish(doc(next));S=next;render();$('msg').textContent='Saved.';}
+catch(e){$('msg').textContent='Could not save ('+((e&&e.code)||'error')+'). Copy your text, reload and try again.';}
+}
+$('save').onclick=()=>{
+const t=$('n').value.trim(),mood=$('m').value;
+const notes=t?[{d:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),mood,t},...S.notes]:S.notes;
+save({mood,head:$('h').value.trim()||S.head,intro:$('i').value.trim(),notes});
+};
+$('m').onchange=()=>scene($('m').value);
+render();showFact();
+(async()=>{
+if(!window.claude)return;
+const [u,a]=await Promise.all([claude.use('user'),claude.use('artifact')]);
+if(a&&u&&await u.canEdit()){art=a;owner=true;$('editor').hidden=false;$('m').value=S.mood;$('h').value=S.head;$('i').value=S.intro;render();}
+})();
+})();
+</script>
