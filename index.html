@@ -1,115 +1,98 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Abhinav's Earth journal</title>
-<meta name="claude:search" content="A simple personal nature website with an animated landscape that changes with the owner's mood. It has a journal of short notes the owner can edit, and facts about Mother Earth.">
-<meta name="claude:viewport-fit-sides" content="cover">
-<style id="css">
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap');
-/* one column: scene, today's note, journal, facts */
-:root{--bg:#f6f9f7;--fg:#14241d;--mute:#56685f;--line:#d5dfd9;--accent:#1f7a55;--on:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1815;--fg:#e6efea;--mute:#98aaa1;--line:#27362f;--accent:#62c79a;--on:#08130e;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1815;--fg:#e6efea;--mute:#98aaa1;--line:#27362f;--accent:#62c79a;--on:#08130e;color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font:17px/1.6 'Source Sans 3',system-ui,sans-serif}
-#app{max-width:640px;margin:auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1,h2{font-family:Outfit,system-ui,sans-serif;line-height:1.2;text-wrap:balance;margin:0}
-h1{font-size:2rem}h2{font-size:1.3rem;margin-bottom:12px}
-section{margin-top:40px}
-#scene{width:100%;height:auto;aspect-ratio:4/3;display:block;border-radius:12px;margin-bottom:20px}
-.mute{color:var(--mute);font-size:.9rem;margin:4px 0}
-p{white-space:pre-wrap;overflow-wrap:anywhere}
-ul{list-style:none;padding:0;margin:0}li{border-top:1px solid var(--line);padding:12px 0}li p{margin:2px 0}
-button,input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;box-sizing:border-box}
-button{cursor:pointer}button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
-input,select,textarea{width:100%;margin:4px 0 12px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#fact{font:400 1.3rem/1.45 Outfit,system-ui,sans-serif;min-height:4.4em}
-.drift{animation:drift 30s linear infinite}@keyframes drift{from{transform:translateX(-140px)}to{transform:translateX(440px)}}
-.pulse{animation:pulse 5s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.7}}
-.fall{animation:fall 1.3s linear infinite}@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(260px)}}
-.wave{animation:wave 6s ease-in-out infinite alternate}@keyframes wave{to{transform:translateX(-30px)}}
-@media (prefers-reduced-motion:reduce){svg *{animation:none!important}}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17130b;--fg:#f3eee2;--mute:#b9ae96;--gold:#e0ae55;--line:#3a3222}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Montserrat,system-ui,sans-serif}
+h1,h2,.brand,nav a{font-family:'Libre Baskerville',Georgia,serif}
+a{color:inherit;text-decoration:none}
+.hero{position:relative;height:100vh;height:100svh;min-height:520px;display:flex;flex-direction:column;overflow:hidden}
+.hero canvas,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;background:linear-gradient(#0006,#0001 35%,#0000 80%,var(--bg))}
+header{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:18px 20px}
+.brand{font-style:italic}
+nav{display:flex;gap:18px;font-size:.9rem}
+.intro{position:relative;margin:auto;padding:0 24px;max-width:620px;text-shadow:0 2px 12px #000c}
+h1{font-size:clamp(2rem,8vw,3.6rem);line-height:1.2;margin:0 0 14px;text-align:center;text-wrap:balance}
+.go{color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid}
+.mouse{position:relative;align-self:center;width:20px;height:34px;border:2px solid #fff9;border-radius:12px;margin-bottom:24px}
+.mouse::after{content:"";position:absolute;left:9px;top:6px;width:2px;height:7px;background:#fff;animation:scroll 1.8s infinite}
+@keyframes scroll{to{transform:translateY(12px);opacity:0}}
+section{max-width:620px;margin:auto;padding:56px 24px 0}
+h2{font-size:1.6rem;margin:0 0 16px}
+ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+small{color:var(--mute)}li p{margin:4px 0;white-space:pre-wrap}
+#fact{font:italic 1.3rem/1.6 'Libre Baskerville',Georgia,serif;min-height:6.4em}
+button{font:600 .85rem Montserrat,system-ui,sans-serif;background:none;color:var(--gold);border:1px solid var(--gold);border-radius:4px;padding:10px 18px;cursor:pointer}
+footer{text-align:center;color:var(--mute);padding:56px 20px 30px;font-size:.85rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mouse::after{animation:none}}
 </style>
-<div id="app">
-<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Landscape of mountains, forest and lake"></svg>
-<h1 id="head"></h1>
-<div class="mute" id="moodline"></div>
-<p id="intro"></p>
-<section><h2>Journal</h2><ul id="notes"></ul></section>
-<section id="editor" hidden><h2>Update your site</h2>
-<label for="m">Today's mood</label><select id="m"><option value="calm">Calm</option><option value="happy">Happy</option><option value="rainy">Thoughtful (rain)</option><option value="night">Quiet night</option></select>
-<label for="h">Heading</label><input id="h" maxlength="80">
-<label for="i">About line</label><textarea id="i" rows="2" maxlength="400"></textarea>
-<label for="n">New journal note (optional)</label><textarea id="n" rows="3" maxlength="1500"></textarea>
-<button class="main" id="save">Save changes</button>
-<div class="mute" id="msg" aria-live="polite"></div>
-</section>
-<section><h2>Mother Earth</h2><p id="fact" aria-live="polite"></p><button id="next">Next fact</button></section>
+</head>
+<body>
+<div class="hero" id="home">
+<canvas id="forest" aria-hidden="true"></canvas>
+<img src="forest.jpg" alt="" onerror="this.remove()">
+<canvas id="dust" aria-hidden="true"></canvas>
+<div class="shade"></div>
+<header><a class="brand" href="#home">abhinav</a><nav><a href="#journal">journal</a><a href="#earth">earth</a><a href="#about">about</a></nav></header>
+<div class="intro"><h1>The quiet of the woods</h1><p id="intro"></p><a class="go" href="#journal">Begin journey</a></div>
+<div class="mouse"></div>
 </div>
-<script type="application/json" id="data">{"mood":"calm","head":"Abhinav's Earth journal","intro":"A small corner for nature, and for whatever mood I am in.","notes":[]}</script>
-<script id="js">
-(()=>{
+<section id="journal"><h2>Journal</h2><ul id="notes"></ul></section>
+<section id="earth"><h2>Mother Earth</h2><p id="fact" aria-live="polite"></p><button id="next">Next fact</button></section>
+<section id="about"><h2 id="head"></h2><p id="moodline"></p></section>
+<footer>Made with care for nature.</footer>
+
+<!-- EDIT THIS LINE to change mood and notes -->
+<script type="application/json" id="data">{"mood":"calm","head":"Abhinav's Earth journal","intro":"A small corner for nature, and for whatever mood I am in. Slow down, look at the trees, and stay a while.","notes":[]}</script>
+
+<script>
 const $=id=>document.getElementById(id);
-const pristine=$('app').innerHTML, css=$('css').textContent, js=$('js').textContent;
-let S=JSON.parse($('data').textContent);
-const moods={calm:['Calm','#bfe3ee','#fff3c4','#7fa8b5','#3f7a68','#1f5443','#6fb3c4'],
-happy:['Happy','#ffd9a8','#ffb23f','#c98a84','#6f9a4a','#3c6b2f','#5fc0c9'],
-rainy:['Thoughtful','#9aaab4','#c6d0d6','#64757f','#43625a','#28443d','#66838e'],
-night:['Quiet night','#141f3d','#e8ecf5','#2b3a5c','#1b3440','#0f222b','#233c5e']};
-function scene(k){
-const [,sky,sun,far,hill,tree,water]=moods[k]||moods.calm;
-let s=`<rect width="400" height="300" fill="${sky}"/><circle class="pulse" cx="300" cy="62" r="28" fill="${sun}"/>`;
-if(k==='night')for(let i=0;i<45;i++)s+=`<circle class="pulse" style="animation-delay:-${i%7}s" cx="${(i*83)%397}" cy="${(i*47)%130}" r="1.3" fill="#fff"/>`;
-[[45,0,1],[92,-13,.7],[28,-22,.55]].forEach(([y,d,z])=>s+=`<g class="drift" style="animation-delay:${d}s;animation-duration:${30/z}s" fill="#fff" opacity="${k==='night'?.15:.8}"><ellipse cx="50" cy="${y}" rx="${40*z}" ry="${12*z}"/><ellipse cx="62" cy="${y-8*z}" rx="${22*z}" ry="${14*z}"/></g>`);
-s+=`<path fill="${far}" d="M0 205 75 100 125 160 205 75 300 180 345 135 400 190V230H0Z"/><path fill="#fff" opacity=".7" d="M205 75 180 102 196 98 207 110 217 97 232 104Z"/><path fill="${hill}" d="M0 185Q90 150 190 200T400 185V240H0Z"/>`;
-for(let i=0;i<26;i++){const x=(i<13?i*13:240+(i-13)*13)+3,y=198+(i*7)%19,h=26+(i*11)%22;s+=`<path fill="${tree}" d="M${x} ${y-h}l9 ${h}h-18Z"/>`;}
-s+=`<rect y="220" width="400" height="80" fill="${water}"/>`;
-for(let i=0;i<14;i++)s+=`<rect class="wave" style="animation-delay:-${i%5}s" x="${(i*97)%390}" y="${230+(i*19)%64}" width="${18+(i%3)*12}" height="2" rx="1" fill="${sun}" opacity=".55"/>`;
-if(k==='rainy')for(let i=0;i<55;i++)s+=`<line class="fall" style="animation-delay:-${(i%13)/10}s" x1="${(i*73)%400}" y1="${(i*31)%280}" x2="${(i*73)%400-3}" y2="${(i*31)%280+11}" stroke="#e4eef3" opacity=".7"/>`;
-$('scene').innerHTML=s;
+const S=JSON.parse($('data').textContent);
+const moods={calm:['Calm','#c9b47e','#4d4527','#ffe3a0'],happy:['Happy','#f4d27a','#6b5a1e','#fff0b0'],rainy:['Thoughtful','#8c9a93','#2e3a36','#cfe0dc'],night:['Quiet night','#3b5070','#0e1726','#b9ccff']};
+const key=moods[S.mood]?S.mood:'calm',[name,sky,deep,light]=moods[key];
+$('head').textContent=S.head;$('intro').textContent=S.intro;$('moodline').textContent='Current mood: '+name;
+const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e;};
+if(!S.notes.length)$('notes').append(el('li','No notes yet.'));
+S.notes.forEach(n=>{const li=el('li','');li.append(el('small',n.d+' · '+(moods[n.mood]||moods.calm)[0]),el('p',n.t));$('notes').append(li);});
+const facts=['About 71% of Earth\'s surface is covered by water, yet only around 3% of that water is fresh.','Forests cover close to a third of the planet\'s land.','Earth is about 4.5 billion years old.','Sunlight takes a little over 8 minutes to reach us.','The Sundarbans, shared by India and Bangladesh, is the largest mangrove forest in the world.','Many trees trade nutrients with fungi through their roots.'];
+let f=0;const fact=()=>$('fact').textContent=facts[f++%facts.length];$('next').onclick=fact;fact();
+
+const c=$('forest'),g=c.getContext('2d');
+function paint(){
+let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+const W=c.width=c.clientWidth,H=c.height=c.clientHeight;
+let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,deep);gr.addColorStop(.45,sky);gr.addColorStop(1,deep);
+g.fillStyle=gr;g.fillRect(0,0,W,H);
+const pine=(x,base,h,col)=>{g.fillStyle=col;g.fillRect(x-h*.012,base-h,h*.024,h);
+for(let i=0;i<22;i++){const y=base-h+i*h*.037,w=h*(.02+i*.008)*(.7+r()*.6);g.beginPath();g.moveTo(x,y-h*.05);g.lineTo(x+w,y+h*.035);g.lineTo(x,y+h*.012);g.lineTo(x-w,y+h*.035);g.fill();}};
+[[.35,45],[.55,30],[.8,16]].forEach(([a,n],l)=>{g.globalAlpha=a;for(let i=0;i<n*Math.max(1,W/500);i++)pine(r()*W,H*(.72+l*.04),H*(.35+r()*.3+l*.1),l<2?'#2b2a17':'#15150c');});
+g.globalAlpha=1;
+g.globalCompositeOperation='lighter';
+for(let i=0;i<7;i++){const x=W*(.45+r()*.8),w=15+r()*50;gr=g.createLinearGradient(x,0,x-W*.4,H);gr.addColorStop(0,light+'30');gr.addColorStop(1,light+'00');g.fillStyle=gr;g.beginPath();g.moveTo(x,0);g.lineTo(x+w,0);g.lineTo(x-W*.45+w*2,H);g.lineTo(x-W*.45,H);g.fill();}
+g.globalCompositeOperation='source-over';
+[.04,.2,.66,.9,.97].forEach((p,i)=>{const x=W*p,w=(i%2?9:20)+r()*10;g.fillStyle='#100d07';g.beginPath();g.moveTo(x-w/2,0);g.lineTo(x+w/2,0);g.lineTo(x+w*.8,H*.88);g.lineTo(x-w*.8,H*.88);g.fill();
+for(let b=0;b<9;b++){const y=r()*H*.55,d=r()<.5?-1:1;g.strokeStyle='#100d07';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+d*30,y,x+d*(30+r()*60),y+15+r()*25);g.stroke();}});
+gr=g.createLinearGradient(0,H*.68,0,H);gr.addColorStop(0,'#26280f00');gr.addColorStop(.3,'#26280f');gr.addColorStop(1,'#12130a');g.fillStyle=gr;g.fillRect(0,H*.68,W,H*.32);
+const greens=key==='night'?['#1d3338','#2d4a50','#46686c']:['#4a561b','#75822a','#b5a845'];
+for(let i=0;i<W*H/170;i++){const t=r(),y=H*(.74+t*.26),x=r()*W;g.fillStyle=greens[r()*3|0];g.globalAlpha=.35+r()*.65;g.beginPath();g.ellipse(x,y+Math.sin(x/40)*9,1+t*3.5,1+t*1.8,r()*3,0,7);g.fill();}
+g.globalAlpha=1;
 }
-const facts=['About 71% of Earth\'s surface is covered by water, yet only around 3% of that water is fresh.','Forests cover close to a third of the planet\'s land.','Earth is about 4.5 billion years old.','Sunlight takes a little over 8 minutes to reach us.','The Sundarbans, shared by India and Bangladesh, is the largest mangrove forest in the world.','The Pacific Ocean is larger than all of Earth\'s land put together.','Much of the oxygen we breathe is made by tiny ocean plankton.','Many trees trade nutrients with fungi through their roots.'];
-let f=Math.floor(Math.random()*facts.length);
-const showFact=()=>$('fact').textContent=facts[f%facts.length];
-$('next').onclick=()=>{f++;showFact();};
-let owner=false,art=null;
-function el(t,text,cls){const e=document.createElement(t);e.textContent=text;if(cls)e.className=cls;return e;}
-function render(){
-scene(S.mood);
-$('head').textContent=S.head;$('intro').textContent=S.intro;
-$('moodline').textContent='Current mood: '+(moods[S.mood]||moods.calm)[0];
-const ul=$('notes');ul.textContent='';
-if(!S.notes.length)ul.append(el('li','No notes yet. The first one is on its way.','mute'));
-S.notes.forEach((n,i)=>{const li=el('li','');li.append(el('div',n.d+' · '+(moods[n.mood]||moods.calm)[0],'mute'),el('p',n.t));
-if(owner){const b=el('button','Delete');b.onclick=()=>{if(b.textContent==='Delete'){b.textContent='Tap again to delete';return;}save({...S,notes:S.notes.filter((_,j)=>j!==i)});};li.append(b);}
-ul.append(li);});
-}
-function doc(state){
-const json=JSON.stringify(state).replace(/</g,'\\u003c'),end='</'+'script>';
-const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>'
-+'<title>'+esc(document.title)+'</title>'
-+['search','viewport-fit-sides'].map(n=>{const m=document.querySelector('meta[name="claude:'+n+'"]');return m?m.outerHTML:'';}).join('')
-+'<style id="css">'+css+'</style><div id="app">'+pristine+'</div><script type="application/json" id="data">'+json+end+'<script id="js">'+js+end+'</body></html>';
-}
-async function save(next){
-$('msg').textContent='Saving…';
-try{await art.publish(doc(next));S=next;render();$('msg').textContent='Saved.';}
-catch(e){$('msg').textContent='Could not save ('+((e&&e.code)||'error')+'). Copy your text, reload and try again.';}
-}
-$('save').onclick=()=>{
-const t=$('n').value.trim(),mood=$('m').value;
-const notes=t?[{d:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),mood,t},...S.notes]:S.notes;
-save({mood,head:$('h').value.trim()||S.head,intro:$('i').value.trim(),notes});
-};
-$('m').onchange=()=>scene($('m').value);
-render();showFact();
-(async()=>{
-if(!window.claude)return;
-const [u,a]=await Promise.all([claude.use('user'),claude.use('artifact')]);
-if(a&&u&&await u.canEdit()){art=a;owner=true;$('editor').hidden=false;$('m').value=S.mood;$('h').value=S.head;$('i').value=S.intro;render();}
-})();
-})();
+const d=$('dust'),q=d.getContext('2d'),rain=key==='rainy';
+const bits=Array.from({length:rain?110:45},()=>({x:Math.random(),y:Math.random(),s:.4+Math.random()}));
+function size(){d.width=d.clientWidth;d.height=d.clientHeight;paint();}
+function tick(move){q.clearRect(0,0,d.width,d.height);q.fillStyle=q.strokeStyle=light+(rain?'70':'99');
+for(const b of bits){if(move){b.y=(b.y+(rain?.014:-.0004)*b.s+1)%1;b.x=(b.x+(rain?-.001:Math.sin(b.y*20)*.0003)+1)%1;}
+const x=b.x*d.width,y=b.y*d.height;if(rain){q.beginPath();q.moveTo(x,y);q.lineTo(x-2,y+14*b.s);q.stroke();}else{q.beginPath();q.arc(x,y,b.s*1.4,0,7);q.fill();}}}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastW=0;addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;size();tick(false);}});
+lastW=innerWidth;size();tick(false);
+if(!still)(function loop(){tick(true);requestAnimationFrame(loop);})();
 </script>
+</body>
+</html>
